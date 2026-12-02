@@ -1,0 +1,27 @@
+@model List<Auditoria>
+@{ViewData["Title"]="Auditoría";}
+<h1>Auditoría</h1>
+<p class="subtitulo">Operaciones críticas y responsables.</p>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Usuario</th>
+<th>Entidad</th>
+<th>Acción</th>
+<th>Correlación</th>
+</tr>
+</thead>
+<tbody>@foreach(var a in Model){<tr>
+<td>@a.Fecha.ToString("dd/MM/yyyy HH:mm:ss")</td>
+<td>@(a.Usuario?.NombreUsuario??"Sin sesión")</td>
+<td>@a.Entidad #@a.EntidadId</td>
+<td>@a.Accion</td>
+<td>@a.Correlacion</td>
+</tr>}@if(Model.Count==0){<tr>
+<td colspan="5" class="vacio">Sin operaciones registradas.</td>
+</tr>}</tbody>
+</table>
+</div>
+<div class="paginacion">@if(ViewBag.Pagina>1){<a asp-action="Auditoria" asp-route-pagina="@(ViewBag.Pagina-1)">Anterior</a>}<span>Página @ViewBag.Pagina de @ViewBag.Paginas</span>@if(ViewBag.Pagina<ViewBag.Paginas){<a asp-action="Auditoria" asp-route-pagina="@(ViewBag.Pagina+1)">Siguiente</a>}</div>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - TecnoFix Cajamarca</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="barra">
+    <a asp-controller="Home" asp-action="Index" class="marca">TECNOFIX <span>| Cajamarca</span>
+</a>
+    <div class="sesion">
+    @if(User.Identity?.IsAuthenticated==true)
+    {
+        <span>@User.Identity.Name · @User.FindFirst(ClaimTypes.Role)?.Value</span>
+        <form asp-controller="Auth" asp-action="Logout" method="post">
+<button class="salir" type="submit">Cerrar sesión</button>
+</form>
+    }
+    else { <a asp-controller="Auth" asp-action="Login">Acceso del personal</a> }
+    </div>
+</header>
+<div class="estructura">
+    <aside class="lateral">
+<nav aria-label="Menú principal">
+    @if(User.Identity?.IsAuthenticated==true)
+    {
+        <a asp-controller="Ordenes" asp-action="Index">Inicio</a>
+        @if(User.IsInRole(Roles.Recepcionista)){<a asp-controller="Clientes" asp-action="Index">Clientes y equipos</a>}
+        <a asp-controller="Ordenes" asp-action="Index">Órdenes de servicio</a>
+        @if(User.IsInRole(Roles.Tecnico)){<a asp-controller="Tecnico" asp-action="Index">Diagnósticos</a>}
+        @if(User.IsInRole(Roles.Recepcionista))
+        {
+            <a asp-controller="Presupuestos" asp-action="Index">Presupuestos</a>
+            <a asp-controller="Pagos" asp-action="Index">Pagos y entregas</a>
+        }
+        @if(User.IsInRole(Roles.Administrador))
+        {
+            <a asp-controller="Reportes" asp-action="Index">Reportes</a>
+            <a asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+            <a asp-controller="Reportes" asp-action="Auditoria">Auditoría</a>
+            <a asp-controller="Respaldos" asp-action="Index">Respaldos</a>
+        }
+    }
+    <a asp-controller="Consulta" asp-action="Index">Consultar una orden</a>
+    </nav>
+</aside>
+    <main id="contenido" class="contenido" tabindex="-1">
+        @if(TempData["Mensaje"] is string mensaje){<div class="aviso exito" role="status">@mensaje</div>}
+        @if(TempData["Error"] is string error){<div class="aviso error" role="alert">@error</div>}
+        @RenderBody()
+        <footer>TecnoFix Cajamarca</footer>
+    </main>
+</div>
+<script src="~/js/site.js" asp-append-version="true">
+</script>
+@await RenderSectionAsync("Scripts", required:false)
+</body>
+</html>

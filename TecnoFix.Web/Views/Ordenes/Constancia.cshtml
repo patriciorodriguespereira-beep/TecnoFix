@@ -1,0 +1,37 @@
+@model OrdenServicio
+@{ViewData["Title"]="Constancia de atención";var clave=TempData["ClaveConsulta"] as string;}
+<h1>Constancia de atención</h1>
+<p class="subtitulo">TecnoFix Cajamarca · @Model.Codigo</p>
+<partial name="_FichaOrden" model="Model" />
+<section class="panel">
+<h2>Recepción</h2>
+<p>Fecha: @Model.FechaIngreso.ToString("dd/MM/yyyy HH:mm")</p>
+<p class="texto">Falla: @Model.Falla</p>
+<p class="texto">Accesorios: @Model.Accesorios</p>
+<p class="texto">Condición física: @Model.Condicion</p>
+</section>
+@if(clave!=null){<section class="panel">
+<h2>Seguimiento privado</h2>
+<p>Código: <strong>@Model.Codigo</strong>
+</p>
+<p>Clave privada: <strong class="clave">@clave</strong>
+</p>
+<p>Conserve esta clave para consultar el avance de su equipo.</p>
+</section>}
+@if(Model.FechaEntrega.HasValue){<section class="panel">
+<h2>Entrega</h2>
+<p>Fecha: @Model.FechaEntrega.Value.ToString("dd/MM/yyyy HH:mm")</p>
+<p>Recibido por: @Model.Receptor</p>
+<p>Total aprobado: @Model.Total.ToString("C") · Pagado: @Model.Pagado.ToString("C") · Saldo: @Model.Saldo.ToString("C")</p>
+<p>Firma de recepción: ______________________________</p>
+</section>}
+<div class="acciones derecha">
+<a class="boton secundario" asp-action="Details" asp-route-id="@Model.OrdenServicioId">Volver a la orden</a>
+<button type="button" onclick="window.print()">Imprimir constancia</button>
+</div>
+@if(clave==null&&Model.Estado!=Estados.Entregado){<form asp-action="RenovarClave" asp-route-id="@Model.OrdenServicioId" method="post" class="no-imprimir" data-confirmar="La clave anterior dejará de funcionar. ¿Generar una nueva?">
+<input type="hidden" name="versionFila" value="@Convert.ToBase64String(Model.VersionFila)" />
+<div class="acciones">
+<button type="submit">Renovar clave privada</button>
+</div>
+</form>}

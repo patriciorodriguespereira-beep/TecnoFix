@@ -1,0 +1,76 @@
+@model OrdenServicio
+<section class="panel">
+<h2>Presupuestos y decisión del cliente</h2>
+@foreach(var presupuesto in Model.Presupuestos.OrderByDescending(p=>p.Version))
+{
+<details class="detalle-presupuesto" open="@presupuesto.Vigente">
+<summary>Versión @presupuesto.Version · @presupuesto.Estado @(presupuesto.Vigente?"· Vigente":"· Anterior")</summary>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th class="numero">Cantidad</th>
+<th class="numero">Precio</th>
+<th class="numero">Subtotal</th>
+</tr>
+</thead>
+<tbody>
+@foreach(var d in presupuesto.Detalles){<tr>
+<td>@d.Concepto</td>
+<td class="numero">@d.Cantidad.ToString("0.##")</td>
+<td class="numero">@d.Precio.ToString("C")</td>
+<td class="numero">@d.Subtotal.ToString("C")</td>
+</tr>}
+<tr>
+<td colspan="3">
+<strong>Total del presupuesto</strong>
+</td>
+<td class="numero">
+<strong>@presupuesto.Total.ToString("C")</strong>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+@if(presupuesto.FechaDecision.HasValue){<p>Decisión: @presupuesto.Estado · @presupuesto.FechaDecision.Value.ToString("dd/MM/yyyy HH:mm")</p>
+<p>Medio: @presupuesto.Medio</p>
+<p class="texto">Evidencia: @presupuesto.Evidencia</p>}
+@if(User.IsInRole(Roles.Recepcionista)&&presupuesto.Vigente&&presupuesto.Estado=="Pendiente"&&Model.Estado==Estados.Esperando)
+{
+<form asp-controller="Presupuestos" asp-action="Decidir" asp-route-id="@Model.OrdenServicioId" method="post" data-confirmar="¿Registrar esta decisión del cliente para la versión vigente?">
+<input type="hidden" name="versionFila" value="@Convert.ToBase64String(Model.VersionFila)" />
+<input type="hidden" name="presupuestoId" value="@presupuesto.PresupuestoId" />
+<input type="hidden" name="versionPresupuesto" value="@Convert.ToBase64String(presupuesto.VersionFila)" />
+<div class="grid">
+<div class="campo">
+<label for="decision">Decisión del cliente</label>
+<select id="decision" name="decision" required>
+<option value="">Seleccione</option>
+<option value="Aprobado">Aprobar</option>
+<option value="Rechazado">Rechazar</option>
+</select>
+</div>
+<div class="campo">
+<label for="medio">Medio de confirmación</label>
+<select id="medio" name="medio" required>
+<option value="Presencial">Presencial</option>
+<option value="Llamada">Llamada</option>
+<option value="Mensaje">Mensaje</option>
+</select>
+</div>
+<div class="campo ancho">
+<label for="evidencia">Evidencia de la decisión</label>
+<textarea id="evidencia" name="evidencia" required maxlength="500" placeholder="Persona que confirma, fecha y referencia">
+</textarea>
+</div>
+</div>
+<div class="acciones derecha">
+<button type="submit">Registrar decisión</button>
+</div>
+</form>
+}
+</details>
+}
+@if(Model.Presupuestos.Count==0){<p class="sin-margen">Sin presupuesto registrado.</p>}
+</section>

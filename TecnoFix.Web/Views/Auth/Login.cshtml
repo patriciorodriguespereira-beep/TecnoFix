@@ -1,0 +1,28 @@
+@model LoginViewModel
+@{ViewData["Title"]="Acceso del personal";}
+<section class="login">
+<h1>Acceso del personal</h1>
+<p class="subtitulo">Ingrese sus credenciales para acceder al sistema.</p>
+<form asp-action="Login" method="post">
+<input asp-for="ReturnUrl" type="hidden" />
+<div asp-validation-summary="All">
+</div>
+<div class="grid">
+    <div class="campo">
+<label asp-for="Usuario">Usuario</label>
+<input asp-for="Usuario" autocomplete="username" required maxlength="50" />
+</div>
+    <div class="campo">
+<label asp-for="Password">Contraseña</label>
+<input asp-for="Password" type="password" autocomplete="current-password" required maxlength="100" />
+</div>
+</div>
+<div class="panel" style="margin-top:22px">
+<h3>Acceso restringido por rol</h3>
+<p class="sin-margen">Utilice la cuenta asignada por el administrador.</p>
+</div>
+<div class="acciones derecha">
+<button type="submit">Ingresar</button>
+</div>
+</form>
+</section>

@@ -1,0 +1,66 @@
+@model RecepcionViewModel
+@{ViewData["Title"]="Recepción de equipo";}
+<h1>Recepción de equipo</h1>
+<p class="subtitulo">Registre el equipo recibido y genere su constancia.</p>
+<form asp-action="Crear" method="post">
+<input asp-for="IdOperacion" type="hidden" />
+<div asp-validation-summary="All">
+</div>
+<div class="grid">
+<div class="campo ancho">
+<label asp-for="ClienteId">Cliente</label>
+<select asp-for="ClienteId" asp-items="Model.Clientes" required>
+<option value="">Seleccione un cliente</option>
+</select>
+<a asp-controller="Clientes" asp-action="Crear">Registrar un cliente</a>
+</div>
+<div class="campo ancho">
+<label asp-for="EquipoId">Equipo del cliente</label>
+<select asp-for="EquipoId" asp-items="Model.Equipos">
+<option value="">Registrar un equipo nuevo</option>
+</select>
+</div>
+<div class="campo" data-equipo-nuevo>
+<label asp-for="Tipo">Tipo de equipo</label>
+<select asp-for="Tipo">
+<option value="Laptop">Laptop</option>
+<option value="Computadora">Computadora</option>
+</select>
+</div>
+<div class="campo" data-equipo-nuevo>
+<label asp-for="Marca">Marca</label>
+<input asp-for="Marca" maxlength="50" />
+</div>
+<div class="campo" data-equipo-nuevo>
+<label asp-for="Modelo">Modelo</label>
+<input asp-for="Modelo" maxlength="60" />
+</div>
+<div class="campo" data-equipo-nuevo>
+<label asp-for="Serie">Serie</label>
+<input asp-for="Serie" maxlength="80" />
+</div>
+<div class="campo ancho">
+<label asp-for="Falla">Falla reportada</label>
+<textarea asp-for="Falla" required maxlength="1000">
+</textarea>
+</div>
+<div class="campo">
+<label asp-for="Accesorios">Accesorios entregados</label>
+<textarea asp-for="Accesorios" required maxlength="500" placeholder="Cargador, cables o Sin accesorios">
+</textarea>
+</div>
+<div class="campo">
+<label asp-for="Condicion">Condición física</label>
+<textarea asp-for="Condicion" required maxlength="500">
+</textarea>
+</div>
+<div class="campo">
+<label asp-for="FechaPromesa">Fecha prometida</label>
+<input asp-for="FechaPromesa" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+</div>
+</div>
+<div class="acciones derecha">
+<a class="boton secundario" asp-action="Index">Cancelar</a>
+<button type="submit">Crear orden</button>
+</div>
+</form>

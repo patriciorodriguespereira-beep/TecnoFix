@@ -1,0 +1,27 @@
+@model OrdenServicio
+<dl class="ficha">
+<div>
+<dt>Orden</dt>
+<dd>@Model.Codigo</dd>
+</div>
+<div>
+<dt>Estado</dt>
+<dd>@Model.Estado</dd>
+</div>
+<div>
+<dt>Cliente</dt>
+<dd>@Model.Equipo?.Cliente?.Nombres</dd>
+</div>
+<div>
+<dt>Equipo y serie</dt>
+<dd>@Model.Equipo?.Tipo @Model.Equipo?.Marca @Model.Equipo?.Modelo / @(Model.Equipo?.Serie??"Sin serie")</dd>
+</div>
+<div>
+<dt>Responsable técnico</dt>
+<dd>@(Model.Tecnico?.Nombre??"Sin asignar")</dd>
+</div>
+<div>
+<dt>Fecha prometida</dt>
+<dd>@Model.FechaPromesa.ToString("dd/MM/yyyy") @(Model.Vencida?"· Vencida":"")</dd>
+</div>
+</dl>

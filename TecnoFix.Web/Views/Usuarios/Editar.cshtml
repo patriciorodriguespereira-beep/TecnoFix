@@ -1,0 +1,36 @@
+@model UsuarioViewModel
+@{ViewData["Title"]=Model.UsuarioId==0?"Nuevo usuario":"Editar usuario";}
+<h1>@ViewData["Title"]</h1>
+<p class="subtitulo">Asigne el rol y las credenciales del personal.</p>
+<form asp-action="Guardar" method="post">
+<input asp-for="UsuarioId" type="hidden" />
+<div asp-validation-summary="All">
+</div>
+<div class="grid">
+<div class="campo">
+<label asp-for="Nombre">Nombre completo</label>
+<input asp-for="Nombre" required maxlength="120" />
+</div>
+<div class="campo">
+<label asp-for="NombreUsuario">Nombre de usuario</label>
+<input asp-for="NombreUsuario" required maxlength="50" autocomplete="off" />
+</div>
+<div class="campo">
+<label asp-for="Password">@(Model.UsuarioId==0?"Contraseña":"Nueva contraseña (opcional)")</label>
+<input asp-for="Password" type="password" minlength="8" maxlength="100" autocomplete="new-password" />
+<small>Entre 8 y 100 caracteres.</small>
+</div>
+<div class="campo">
+<label asp-for="Rol">Rol</label>
+<select asp-for="Rol" required>@foreach(var rol in Roles.Todos){<option value="@rol">@rol</option>}</select>
+</div>
+<div class="campo ancho">
+<label class="check">
+<input asp-for="Activo" /> Cuenta activa</label>
+</div>
+</div>
+<div class="acciones derecha">
+<a class="boton secundario" asp-action="Index">Cancelar</a>
+<button type="submit">Guardar usuario</button>
+</div>
+</form>

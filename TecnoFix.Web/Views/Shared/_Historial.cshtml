@@ -1,0 +1,25 @@
+@model OrdenServicio
+<section class="panel">
+<h2>Historial de la atención</h2>
+<div class="tabla-scroll historial">
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Responsable</th>
+<th>Estado</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+@foreach(var evento in Model.Historial.OrderBy(h=>h.Fecha).ThenBy(h=>h.HistorialEstadoId))
+{<tr>
+<td>@evento.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+<td>@evento.Usuario?.Nombre</td>
+<td>@evento.EstadoNuevo</td>
+<td>@evento.Motivo</td>
+</tr>}
+</tbody>
+</table>
+</div>
+</section>

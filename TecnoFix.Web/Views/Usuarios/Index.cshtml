@@ -1,0 +1,29 @@
+@model List<Usuario>
+@{ViewData["Title"]="Usuarios";}
+<h1>Usuarios</h1>
+<p class="subtitulo">Cuentas, roles y estado del personal.</p>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Usuario</th>
+<th>Rol</th>
+<th>Estado</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>@foreach(var usuario in Model){<tr>
+<td>@usuario.Nombre</td>
+<td>@usuario.NombreUsuario</td>
+<td>@usuario.Rol</td>
+<td>@(usuario.Activo?"Activo":"Inactivo")</td>
+<td>
+<a asp-action="Editar" asp-route-id="@usuario.UsuarioId">Editar</a>
+</td>
+</tr>}</tbody>
+</table>
+</div>
+<div class="acciones derecha">
+<a class="boton" asp-action="Crear">Nuevo usuario</a>
+</div>

@@ -1,0 +1,56 @@
+@model ReporteViewModel
+@{ViewData["Title"]="Reportes de atención";}
+<h1>Reportes de atención</h1>
+<p class="subtitulo">Revise totales, estados y vencimientos del período.</p>
+<div asp-validation-summary="All" class="error"></div>
+<form method="get" class="filtros">
+<div class="campo">
+<label asp-for="Desde">Desde</label>
+<input asp-for="Desde" type="date" required />
+</div>
+<div class="campo">
+<label asp-for="Hasta">Hasta</label>
+<input asp-for="Hasta" type="date" required />
+</div>
+<div class="campo">
+<label asp-for="Estado">Estado</label>
+<select asp-for="Estado">
+<option value="">Todos</option>@foreach(var estado in Estados.Todos){<option value="@estado">@estado</option>}</select>
+</div>
+<button type="submit">Filtrar</button>
+</form>
+<div class="resumen">
+<div>Órdenes del período<strong>@Model.TotalOrdenes</strong>
+</div>
+<div>Órdenes vencidas<strong>@Model.Vencidas</strong>
+</div>
+<div>Pagos del período<strong>@Model.TotalPagos.ToString("C")</strong>
+</div>
+</div>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Equipo</th>
+<th>Técnico</th>
+<th>Estado</th>
+<th>Fecha prometida</th>
+<th class="numero">Saldo</th>
+</tr>
+</thead>
+<tbody>@foreach(var f in Model.Filas){<tr>
+<td>@f.Codigo</td>
+<td>@f.Equipo</td>
+<td>@f.Tecnico</td>
+<td>@f.Estado</td>
+<td>@f.Promesa.ToString("dd/MM/yyyy")</td>
+<td class="numero">@f.Saldo.ToString("C")</td>
+</tr>}@if(Model.Filas.Count==0){<tr>
+<td colspan="6" class="vacio">No se encontraron órdenes en este período.</td>
+</tr>}</tbody>
+</table>
+</div>
+<div class="acciones derecha">
+<a class="boton" asp-action="Exportar" asp-route-desde="@Model.Desde.ToString("yyyy-MM-dd")" asp-route-hasta="@Model.Hasta.ToString("yyyy-MM-dd")" asp-route-estado="@Model.Estado">Exportar CSV</a>
+</div>

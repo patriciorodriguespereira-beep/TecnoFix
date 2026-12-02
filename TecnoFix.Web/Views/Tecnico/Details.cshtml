@@ -1,0 +1,89 @@
+@model OrdenServicio
+@{ViewData["Title"]="Diagnóstico y reparación";var version=Convert.ToBase64String(Model.VersionFila);}
+<h1>Diagnóstico y reparación</h1>
+<p class="subtitulo">Documente la atención del equipo asignado.</p>
+<partial name="_FichaOrden" model="Model" />
+<section class="panel">
+<h2>Falla reportada</h2>
+<p class="texto">@Model.Falla</p>
+</section>
+@if(Model.Estado==Estados.Diagnostico)
+{
+<form asp-action="Diagnostico" asp-route-id="@Model.OrdenServicioId" method="post" class="panel">
+<h2>Diagnóstico técnico</h2>
+<input type="hidden" name="versionFila" value="@version" />
+<div class="campo">
+<label for="hallazgo">Hallazgo y trabajo propuesto</label>
+<textarea id="hallazgo" name="hallazgo" required maxlength="2000">
+</textarea>
+</div>
+<div class="acciones derecha">
+<button type="submit">Guardar diagnóstico</button>
+</div>
+</form>
+}
+@if(Model.Estado==Estados.Aprobado)
+{
+<form asp-action="Iniciar" asp-route-id="@Model.OrdenServicioId" method="post" class="panel">
+<h2>Reparación autorizada</h2>
+<input type="hidden" name="versionFila" value="@version" />
+<p>El presupuesto vigente está aprobado.</p>
+<div class="acciones derecha">
+<button type="submit">Iniciar reparación</button>
+</div>
+</form>
+}
+@if(Model.Estado==Estados.Reparacion)
+{
+<form asp-action="Trabajo" asp-route-id="@Model.OrdenServicioId" method="post" class="panel">
+<h2>Trabajo realizado</h2>
+<input type="hidden" name="versionFila" value="@version" />
+<div class="campo">
+<label for="trabajo">Descripción de la reparación</label>
+<textarea id="trabajo" name="trabajo" required maxlength="2000">
+</textarea>
+</div>
+<div class="acciones derecha">
+<button type="submit">Enviar a verificación</button>
+</div>
+</form>
+}
+@if(Model.Estado==Estados.Verificacion)
+{
+<form asp-action="Verificar" asp-route-id="@Model.OrdenServicioId" method="post" class="panel">
+<h2>Pruebas técnicas</h2>
+<input type="hidden" name="versionFila" value="@version" />
+<div class="grid">
+<div class="campo ancho">
+<label for="prueba">Procedimiento y resultado observado</label>
+<textarea id="prueba" name="prueba" required maxlength="1000">
+</textarea>
+</div>
+<div class="campo">
+<label for="aprobada">Resultado</label>
+<select id="aprobada" name="aprobada" required>
+<option value="true">Aprobada</option>
+<option value="false">Fallida</option>
+</select>
+</div>
+</div>
+<div class="acciones derecha">
+<button type="submit">Guardar verificación</button>
+</div>
+</form>
+}
+<section class="panel">
+<h2>Diagnósticos registrados</h2>@foreach(var d in Model.Diagnosticos.OrderBy(d=>d.Fecha)){<p class="texto">
+<strong>@d.Fecha.ToString("dd/MM/yyyy HH:mm")</strong>
+<br/>@d.Hallazgo</p>}@if(Model.Diagnosticos.Count==0){<p>Sin diagnóstico registrado.</p>}</section>
+<partial name="_Presupuestos" model="Model" />
+<section class="panel">
+<h2>Trabajos y pruebas</h2>@foreach(var r in Model.Reparaciones.OrderBy(r=>r.Fecha)){<p class="texto">
+<strong>@r.Fecha.ToString("dd/MM/yyyy HH:mm")</strong>
+<br/>@r.Trabajo</p>@if(r.Prueba!=null){<p class="texto">@r.Prueba</p>
+<p>
+<span class="estado">@r.Resultado</span>
+</p>}}@if(Model.Reparaciones.Count==0){<p>Sin trabajos registrados.</p>}</section>
+<div class="acciones derecha">
+<a class="boton secundario" asp-controller="Ordenes" asp-action="Details" asp-route-id="@Model.OrdenServicioId">Ver historial de la orden</a>
+</div>

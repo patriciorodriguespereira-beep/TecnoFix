@@ -1,0 +1,28 @@
+@model Cliente
+@{ViewData["Title"]="Equipos del cliente";}
+<h1>Equipos del cliente</h1>
+<p class="subtitulo">@Model.Nombres · @Model.Telefono</p>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Marca</th>
+<th>Modelo</th>
+<th>Serie</th>
+</tr>
+</thead>
+<tbody>@foreach(var e in Model.Equipos){<tr>
+<td>@e.Tipo</td>
+<td>@e.Marca</td>
+<td>@e.Modelo</td>
+<td>@(e.Serie??"Sin serie")</td>
+</tr>}@if(Model.Equipos.Count==0){<tr>
+<td colspan="4" class="vacio">Sin equipos registrados.</td>
+</tr>}</tbody>
+</table>
+</div>
+<div class="acciones derecha">
+<a class="boton secundario" asp-action="Index">Volver a clientes</a>
+<a class="boton" asp-controller="Ordenes" asp-action="Crear" asp-route-clienteId="@Model.ClienteId">Recibir equipo</a>
+</div>

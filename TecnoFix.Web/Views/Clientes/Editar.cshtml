@@ -1,0 +1,31 @@
+@model Cliente
+@{ViewData["Title"]=Model.ClienteId==0?"Nuevo cliente":"Editar cliente";}
+<h1>@ViewData["Title"]</h1>
+<p class="subtitulo">Registre los datos necesarios para la atención.</p>
+<form asp-action="Guardar" method="post">
+<input asp-for="ClienteId" type="hidden" />
+<div asp-validation-summary="All">
+</div>
+<div class="grid">
+<div class="campo ancho">
+<label asp-for="Nombres">Nombres y apellidos</label>
+<input asp-for="Nombres" required maxlength="120" autocomplete="name" />
+</div>
+<div class="campo">
+<label asp-for="Documento">Documento (opcional)</label>
+<input asp-for="Documento" maxlength="20" />
+</div>
+<div class="campo">
+<label asp-for="Telefono">Teléfono</label>
+<input asp-for="Telefono" required maxlength="20" autocomplete="tel" />
+</div>
+<div class="campo ancho">
+<label asp-for="Correo">Correo (opcional)</label>
+<input asp-for="Correo" type="email" maxlength="120" autocomplete="email" />
+</div>
+</div>
+<div class="acciones derecha">
+<a class="boton secundario" asp-action="Index">Cancelar</a>
+<button type="submit">Guardar cliente</button>
+</div>
+</form>

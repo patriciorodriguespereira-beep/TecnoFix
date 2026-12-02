@@ -1,0 +1,75 @@
+@model OrdenServicio
+@{ViewData["Title"]="Orden de servicio";}
+<h1>Orden de servicio</h1>
+<p class="subtitulo">@Model.Codigo · Detalle e historial de la atención.</p>
+<partial name="_FichaOrden" model="Model" />
+<section class="panel">
+<h2>Datos de recepción</h2>
+<dl class="ficha">
+<div>
+<dt>Falla reportada</dt>
+<dd>@Model.Falla</dd>
+</div>
+<div>
+<dt>Condición física</dt>
+<dd>@Model.Condicion</dd>
+</div>
+<div>
+<dt>Accesorios recibidos</dt>
+<dd>@Model.Accesorios</dd>
+</div>
+<div>
+<dt>Ingreso</dt>
+<dd>@Model.FechaIngreso.ToString("dd/MM/yyyy HH:mm")</dd>
+</div>
+</dl>
+</section>
+@if(User.IsInRole(Roles.Administrador)&&Model.Estado!=Estados.Entregado)
+{
+<section class="panel">
+<h2>Asignación y fecha prometida</h2>
+<form asp-action="Asignar" asp-route-id="@Model.OrdenServicioId" method="post">
+<input type="hidden" name="versionFila" value="@Convert.ToBase64String(Model.VersionFila)" />
+<div class="grid">
+<div class="campo">
+<label for="tecnicoId">Técnico activo</label>
+<select id="tecnicoId" name="tecnicoId" required>
+<option value="">Seleccione un técnico</option>@foreach(var tecnico in (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Tecnicos){<option value="@tecnico.Value" selected="@(tecnico.Value==Model.TecnicoId?.ToString())">@tecnico.Text</option>}</select>
+</div>
+<div class="campo">
+<label for="fechaPromesa">Fecha prometida</label>
+<input id="fechaPromesa" name="fechaPromesa" type="date" value="@Model.FechaPromesa.ToString("yyyy-MM-dd")" min="@Model.FechaIngreso.ToString("yyyy-MM-dd")" required />
+</div>
+<div class="campo ancho">
+<label for="motivo">Motivo de asignación, reasignación o cambio de fecha</label>
+<input id="motivo" name="motivo" maxlength="350" required />
+</div>
+</div>
+<div class="acciones derecha">
+<button type="submit">Guardar asignación</button>
+</div>
+</form>
+</section>
+}
+<section class="panel">
+<h2>Diagnósticos</h2>@foreach(var d in Model.Diagnosticos.OrderBy(d=>d.Fecha)){<div class="bloque">
+<strong>@d.Tecnico?.Nombre · @d.Fecha.ToString("dd/MM/yyyy HH:mm")</strong>
+<p class="texto">@d.Hallazgo</p>
+</div>}@if(Model.Diagnosticos.Count==0){<p class="sin-margen">Sin diagnóstico registrado.</p>}</section>
+<partial name="_Presupuestos" model="Model" />
+<section class="panel">
+<h2>Trabajo y verificación</h2>@foreach(var r in Model.Reparaciones.OrderBy(r=>r.Fecha)){<div class="bloque">
+<strong>@r.Tecnico?.Nombre · @r.Fecha.ToString("dd/MM/yyyy HH:mm")</strong>
+<p class="texto">@r.Trabajo</p>@if(r.Prueba!=null){<p class="texto">Prueba: @r.Prueba</p>
+<span class="estado">@r.Resultado</span>}</div>}@if(Model.Reparaciones.Count==0){<p class="sin-margen">Sin trabajo registrado.</p>}</section>
+<partial name="_Historial" model="Model" />
+<div class="acciones derecha">
+<a class="boton secundario" asp-action="Index">Volver al panel</a>
+@if(User.IsInRole(Roles.Tecnico)){<a class="boton" asp-controller="Tecnico" asp-action="Details" asp-route-id="@Model.OrdenServicioId">Diagnóstico y reparación</a>}
+@if(User.IsInRole(Roles.Recepcionista))
+{
+@if(Model.Estado!=Estados.Entregado){<a class="boton" asp-controller="Presupuestos" asp-action="Editar" asp-route-id="@Model.OrdenServicioId">Emitir presupuesto</a>}
+<a class="boton" asp-controller="Pagos" asp-action="Details" asp-route-id="@Model.OrdenServicioId">Pago y entrega</a>
+<a class="boton secundario" asp-action="Constancia" asp-route-id="@Model.OrdenServicioId">Constancia</a>
+}
+</div>

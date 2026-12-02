@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="TecnoFix.Dominio/TecnoFix.Dominio.csproj" />
+  <Project Path="TecnoFix.Aplicacion/TecnoFix.Aplicacion.csproj" />
+  <Project Path="TecnoFix.Infraestructura/TecnoFix.Infraestructura.csproj" />
+  <Project Path="TecnoFix.Web/TecnoFix.Web.csproj" />
+  <Project Path="TecnoFix.Pruebas/TecnoFix.Pruebas.csproj" />
+</Solution>

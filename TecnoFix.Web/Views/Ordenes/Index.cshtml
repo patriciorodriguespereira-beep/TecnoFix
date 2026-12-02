@@ -1,0 +1,68 @@
+@model ListaOrdenesViewModel
+@{ViewData["Title"]="Panel de órdenes";}
+<h1>Panel de órdenes</h1>
+<p class="subtitulo">Recepción, responsables y seguimiento del servicio.</p>
+<form asp-action="Index" method="get" class="filtros">
+<div class="campo">
+<label asp-for="Buscar">Cliente, código o serie</label>
+<input asp-for="Buscar" maxlength="120" placeholder="Buscar una atención" />
+</div>
+<div class="campo">
+<label asp-for="Estado">Estado</label>
+<select asp-for="Estado">
+<option value="">Todos los estados</option>@foreach(var estado in Estados.Todos){<option value="@estado">@estado</option>}</select>
+</div>
+<div class="campo">
+<label class="check">
+<input asp-for="Vencidas" /> Solo vencidas</label>
+</div>
+<button type="submit">Buscar</button>
+<a class="boton secundario" asp-action="Index">Limpiar</a>
+</form>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Cliente / equipo</th>
+<th>Técnico</th>
+<th>Estado</th>
+<th>Fecha prometida</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+@foreach(var orden in Model.Ordenes)
+{
+<tr>
+<td>@orden.Codigo</td>
+<td>@orden.Equipo?.Cliente?.Nombres<br/>
+<small>@orden.Equipo?.Marca @orden.Equipo?.Modelo</small>
+</td>
+<td>@(orden.Tecnico?.Nombre??"Sin asignar")</td>
+<td>
+<span class="estado">@orden.Estado</span>
+</td>
+<td>
+<span class="@(orden.Vencida?"estado vencida":"")">@orden.FechaPromesa.ToString("dd/MM/yyyy")</span>
+</td>
+<td>
+<a class="boton pequeno" asp-action="Details" asp-route-id="@orden.OrdenServicioId">Abrir</a>
+</td>
+</tr>
+}
+@if(Model.Ordenes.Count==0){<tr>
+<td colspan="6" class="vacio">No se encontraron órdenes con estos filtros.</td>
+</tr>}
+</tbody>
+</table>
+</div>
+<nav class="paginacion" aria-label="Páginas de órdenes">
+@if(Model.Pagina>1){<a asp-action="Index" asp-route-pagina="@(Model.Pagina-1)" asp-route-buscar="@Model.Buscar" asp-route-estado="@Model.Estado" asp-route-vencidas="@Model.Vencidas">Anterior</a>}
+<span>Página @Model.Pagina de @Model.Paginas · @Model.Total órdenes</span>
+@if(Model.Pagina<Model.Paginas){<a asp-action="Index" asp-route-pagina="@(Model.Pagina+1)" asp-route-buscar="@Model.Buscar" asp-route-estado="@Model.Estado" asp-route-vencidas="@Model.Vencidas">Siguiente</a>}
+</nav>
+<div class="acciones derecha">
+@if(User.IsInRole(Roles.Recepcionista)){<a class="boton" asp-action="Crear">Nueva recepción</a>}
+@if(User.IsInRole(Roles.Administrador)){<a class="boton" asp-controller="Usuarios" asp-action="Index">Administrar usuarios</a>}
+</div>

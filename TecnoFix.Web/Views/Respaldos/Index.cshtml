@@ -1,0 +1,71 @@
+@model List<System.IO.FileInfo>
+@{ViewData["Title"]="Respaldos";}
+<h1>Respaldos</h1>
+<p class="subtitulo">Copias cifradas de la base de datos.</p>
+<div class="aviso">La copia automática se realiza diariamente mientras la aplicación está en ejecución. Conserve una copia descargada fuera del equipo y guarde la clave de recuperación por separado.</div>
+<form asp-action="Crear" method="post">
+<div class="acciones">
+<button type="submit">Crear respaldo ahora</button>
+</div>
+</form>
+<div class="tabla-scroll" style="margin-top:20px">
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Fecha</th>
+<th>Tamaño</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>@foreach(var archivo in Model){<tr>
+<td>@archivo.Name</td>
+<td>@archivo.CreationTime.ToString("dd/MM/yyyy HH:mm")</td>
+<td>@((archivo.Length/1024m).ToString("0.0")) KB</td>
+<td>
+<a asp-action="Descargar" asp-route-nombre="@archivo.Name">Descargar</a>
+</td>
+</tr>}@if(Model.Count==0){<tr>
+<td colspan="4" class="vacio">Sin respaldos cifrados.</td>
+</tr>}</tbody>
+</table>
+</div>
+<details>
+<summary>Guardar clave de recuperación</summary>
+<form asp-action="Clave" method="post" class="credenciales">
+<div class="campo">
+<label for="clavePassword">Su contraseña de administrador</label>
+<input id="clavePassword" name="password" type="password" required autocomplete="current-password" />
+</div>
+<div class="acciones">
+<button type="submit">Descargar clave</button>
+</div>
+</form>
+</details>
+<details class="restauracion">
+<summary>Restaurar una copia</summary>
+<p>La restauración reemplaza la información actual por la del respaldo seleccionado y cierra las conexiones de la base de datos.</p>
+<form asp-action="Restaurar" method="post" enctype="multipart/form-data" data-confirmar="Se reemplazará la base actual. ¿Confirma la restauración?">
+<div class="grid">
+<div class="campo ancho">
+<label for="archivo">Respaldo .tfx</label>
+<input id="archivo" name="archivo" type="file" accept=".tfx" required />
+</div>
+<div class="campo ancho">
+<label for="clave">Clave de recuperación</label>
+<input id="clave" name="clave" type="password" required autocomplete="off" />
+</div>
+<div class="campo">
+<label for="password">Su contraseña de administrador</label>
+<input id="password" name="password" type="password" required autocomplete="current-password" />
+</div>
+<div class="campo">
+<label for="confirmacion">Escriba RESTAURAR</label>
+<input id="confirmacion" name="confirmacion" required pattern="RESTAURAR" autocomplete="off" />
+</div>
+</div>
+<div class="acciones derecha">
+<button type="submit" class="boton peligro">Restaurar base de datos</button>
+</div>
+</form>
+</details>

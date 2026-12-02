@@ -1,0 +1,47 @@
+@model List<Cliente>
+@{ViewData["Title"]="Clientes y equipos";}
+<h1>Clientes y equipos</h1>
+<p class="subtitulo">Identificación y datos de contacto del cliente.</p>
+<form method="get" class="filtros">
+<div class="campo">
+<label for="buscar">Nombre, documento o teléfono</label>
+<input id="buscar" name="buscar" value="@ViewBag.Buscar" maxlength="120" />
+</div>
+<button type="submit">Buscar</button>
+<a class="boton secundario" asp-action="Index">Limpiar</a>
+</form>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Cliente</th>
+<th>Documento</th>
+<th>Teléfono</th>
+<th>Correo</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+@foreach(var cliente in Model){<tr>
+<td>@cliente.Nombres</td>
+<td>@(cliente.Documento??"—")</td>
+<td>@cliente.Telefono</td>
+<td>@(cliente.Correo??"—")</td>
+<td>
+<div class="enlaces">
+<a asp-action="Editar" asp-route-id="@cliente.ClienteId">Editar</a>
+<a asp-action="Equipos" asp-route-id="@cliente.ClienteId">Equipos</a>
+<a asp-controller="Ordenes" asp-action="Crear" asp-route-clienteId="@cliente.ClienteId">Recibir equipo</a>
+</div>
+</td>
+</tr>}
+@if(Model.Count==0){<tr>
+<td colspan="5" class="vacio">No se encontraron clientes.</td>
+</tr>}
+</tbody>
+</table>
+</div>
+<div class="paginacion">@if(ViewBag.Pagina>1){<a asp-action="Index" asp-route-pagina="@(ViewBag.Pagina-1)" asp-route-buscar="@ViewBag.Buscar">Anterior</a>}<span>Página @ViewBag.Pagina de @ViewBag.Paginas</span>@if(ViewBag.Pagina<ViewBag.Paginas){<a asp-action="Index" asp-route-pagina="@(ViewBag.Pagina+1)" asp-route-buscar="@ViewBag.Buscar">Siguiente</a>}</div>
+<div class="acciones derecha">
+<a class="boton" asp-action="Crear">Nuevo cliente</a>
+</div>

@@ -1,0 +1,115 @@
+@model OrdenServicio
+@{ViewData["Title"]="Pago y entrega";var version=Convert.ToBase64String(Model.VersionFila);}
+<h1>Pago y entrega</h1>
+<p class="subtitulo">La entrega requiere saldo cero y verificación aprobada.</p>
+<partial name="_FichaOrden" model="Model" />
+<div class="resumen">
+<div>Total aprobado<strong>@Model.Total.ToString("C")</strong>
+</div>
+<div>Pagado<strong>@Model.Pagado.ToString("C")</strong>
+</div>
+<div>Saldo<strong>@Model.Saldo.ToString("C")</strong>
+</div>
+</div>
+@if(Model.PresupuestoVigente?.Estado=="Aprobado"&&Model.Estado!=Estados.Entregado&&Model.Saldo>0)
+{
+<section class="panel">
+<h2>Registrar pago</h2>
+<form asp-action="Registrar" asp-route-id="@Model.OrdenServicioId" method="post">
+<input type="hidden" name="versionFila" value="@version" />
+<div class="grid">
+<div class="campo">
+<label for="monto">Monto en soles</label>
+<input id="monto" name="monto" type="number" step="0.01" min="0.01" max="@Model.Saldo.ToString(CultureInfo.InvariantCulture)" required />
+</div>
+<div class="campo">
+<label for="metodo">Medio de pago</label>
+<select id="metodo" name="metodo" required>
+<option value="Efectivo">Efectivo</option>
+<option value="Transferencia">Transferencia</option>
+<option value="Yape">Yape</option>
+<option value="Plin">Plin</option>
+</select>
+</div>
+<div class="campo ancho">
+<label for="referencia">Referencia única del pago</label>
+<input id="referencia" name="referencia" required maxlength="80" />
+</div>
+</div>
+<div class="acciones derecha">
+<button type="submit">Registrar pago</button>
+</div>
+</form>
+</section>
+}
+<section class="panel">
+<h2>Pagos registrados</h2>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Medio</th>
+<th>Referencia</th>
+<th class="numero">Monto</th>
+</tr>
+</thead>
+<tbody>@foreach(var pago in Model.Pagos.OrderBy(p=>p.Fecha)){<tr>
+<td>@pago.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+<td>@pago.Metodo</td>
+<td>@pago.Referencia</td>
+<td class="numero">@pago.Monto.ToString("C")</td>
+</tr>}@if(Model.Pagos.Count==0){<tr>
+<td colspan="4" class="vacio">Sin pagos registrados.</td>
+</tr>}</tbody>
+</table>
+</div>
+</section>
+<section class="panel">
+<h2>Control previo</h2>
+<div class="tabla-scroll">
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pruebas técnicas</td>
+<td>@(Model.Reparaciones.OrderByDescending(r=>r.ReparacionId).FirstOrDefault()?.Resultado??"Sin verificación")</td>
+</tr>
+<tr>
+<td>Accesorios recibidos</td>
+<td>@Model.Accesorios</td>
+</tr>
+<tr>
+<td>Estado</td>
+<td>@Model.Estado</td>
+</tr>
+</tbody>
+</table>
+</div>
+@if(Model.Estado==Estados.Listo||Model.Estado==Estados.Rechazado)
+{
+<form asp-action="Entregar" asp-route-id="@Model.OrdenServicioId" method="post" data-confirmar="¿Confirmar la entrega del equipo y el cierre de la orden?">
+<input type="hidden" name="versionFila" value="@version" />
+<div class="campo">
+<label for="receptor">Nombre de quien recibe el equipo</label>
+<input id="receptor" name="receptor" required maxlength="120" />
+</div>
+<div class="acciones">
+<label class="check">
+<input type="checkbox" name="accesoriosVerificados" value="true" required /> Accesorios verificados con el receptor</label>
+</div>
+<div class="acciones derecha">
+<button type="submit">@(Model.Estado==Estados.Rechazado?"Confirmar devolución sin reparar":"Confirmar entrega")</button>
+</div>
+</form>
+}
+@if(Model.FechaEntrega.HasValue){<p>Entregado a @Model.Receptor el @Model.FechaEntrega.Value.ToString("dd/MM/yyyy HH:mm").</p>}
+</section>
+<div class="acciones derecha">
+<a class="boton secundario" asp-controller="Ordenes" asp-action="Details" asp-route-id="@Model.OrdenServicioId">Volver a la orden</a>
+</div>
